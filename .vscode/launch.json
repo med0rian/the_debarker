@@ -1,0 +1,71 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Client",
+      "presentation": {
+        "group": "Mod Development - the-debarker",
+        "order": 0
+      },
+      "projectName": "the-debarker",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@E:\\Minecraft_Dev\\The deBarker\\build\\moddev\\clientRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@E:\\Minecraft_Dev\\The deBarker\\build\\moddev\\clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003ddebarker%%E:\\Minecraft_Dev\\The deBarker\\bin\\main;debarker%%E:\\Minecraft_Dev\\The deBarker\\bin\\gameTest"
+      ],
+      "cwd": "${workspaceFolder}\\run",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "GameTestServer",
+      "presentation": {
+        "group": "Mod Development - the-debarker",
+        "order": 1
+      },
+      "projectName": "the-debarker",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@E:\\Minecraft_Dev\\The deBarker\\build\\moddev\\gameTestServerRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@E:\\Minecraft_Dev\\The deBarker\\build\\moddev\\gameTestServerRunVmArgs.txt",
+        "-Dfml.modFolders\u003ddebarker%%E:\\Minecraft_Dev\\The deBarker\\bin\\main;debarker%%E:\\Minecraft_Dev\\The deBarker\\bin\\gameTest"
+      ],
+      "cwd": "${workspaceFolder}\\run-gametest",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Server",
+      "presentation": {
+        "group": "Mod Development - the-debarker",
+        "order": 2
+      },
+      "projectName": "the-debarker",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@E:\\Minecraft_Dev\\The deBarker\\build\\moddev\\serverRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@E:\\Minecraft_Dev\\The deBarker\\build\\moddev\\serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003ddebarker%%E:\\Minecraft_Dev\\The deBarker\\bin\\main;debarker%%E:\\Minecraft_Dev\\The deBarker\\bin\\gameTest"
+      ],
+      "cwd": "${workspaceFolder}\\run",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    }
+  ]
+}

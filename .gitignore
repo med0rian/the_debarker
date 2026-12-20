@@ -1,0 +1,15 @@
+.gradle/
+build/
+run/
+run-data/
+run-gametest/
+out/
+bin/
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+
+# Original Blockbench projects and other working assets stay local.
+/Models & Assets/
