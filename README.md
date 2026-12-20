@@ -62,5 +62,7 @@ hinterlegt; Holz anderer Mods wird noch nicht unterstützt.
 
 Automatisierter Funktionstest: `.\gradlew.bat runGameTestServer`.
 
-Lizenz: Alle Rechte vorbehalten, bis eine andere Lizenz festgelegt wird.
-#
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Die Gradle-Wrapper-Dateien behalten ihre
+jeweilige ursprüngliche Lizenz.
