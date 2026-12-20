@@ -49,7 +49,7 @@ neoForge {
     }
 }
 
-def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+tasks.named('processResources', ProcessResources) {
     def properties = [
         minecraft_version_range: minecraft_version_range,
         neo_version: neo_version,
@@ -58,13 +58,10 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
         mod_version: mod_version
     ]
     inputs.properties properties
-    expand properties
-    from 'src/main/templates'
-    into 'build/generated/sources/modMetadata'
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand properties
+    }
 }
-
-sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
