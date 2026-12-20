@@ -9,6 +9,7 @@
 - [x] Build und Start im Minecraft-Client überprüfen.
 - [x] Flackernde Modellflächen bereinigen und im Spiel erneut prüfen.
 - [ ] Beleuchtung und Modellüberstand im Spiel prüfen.
+- [ ] Holzdarstellung im Einschub im Client visuell prüfen.
 - [x] Vanilla-Holz mit zeitgesteuertem Ein-/Ausgabeinventar entrinden.
 - [x] Trichter-Zufuhr und -Entnahme unterstützen und automatisiert testen.
 - [ ] Inventaroberfläche im Client visuell überprüfen.

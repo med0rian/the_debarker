@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -74,7 +76,9 @@ public class MachineGameTest {
         });
         test.assertTrue(clientMenu.getProgress() == 0.0F, "Progress should start empty");
         test.assertTrue(!clientMenu.isProcessing(), "The saw must be idle without input");
+        assertVisibleInput(test, machine, ItemStack.EMPTY);
         machine.setItem(0, new ItemStack(Items.OAK_LOG, 2));
+        assertVisibleInput(test, machine, new ItemStack(Items.OAK_LOG));
         for (int i = 0; i < 19; i++) machine.tick();
         serverMenu.broadcastChanges();
         test.assertTrue(clientMenu.getProgress() > 0.0F && clientMenu.getProgress() < 1.0F,
@@ -94,6 +98,7 @@ public class MachineGameTest {
         test.assertTrue(!clientMenu.isProcessing(), "The saw must stop when the output is full");
         test.assertTrue(machine.getItem(0).getCount() == 1 && machine.getItem(1).getCount() == 64,
                 "A full output must not consume input");
+        assertVisibleInput(test, machine, new ItemStack(Items.OAK_LOG));
         machine.setItem(1, ItemStack.EMPTY);
         for (int i = 0; i < 10; i++) machine.tick();
         serverMenu.broadcastChanges();
@@ -113,6 +118,7 @@ public class MachineGameTest {
         machine.setItem(0, new ItemStack(Items.BIRCH_LOG));
         machine.tick();
         test.assertTrue(machine.getItem(1).isEmpty(), "Changing input must reset progress");
+        assertVisibleInput(test, machine, new ItemStack(Items.BIRCH_LOG));
 
         machine.setItem(0, new ItemStack(Items.OAK_LOG, 64));
         for (int i = 0; i < 20 * 64 - 1; i++) machine.tick();
@@ -123,6 +129,7 @@ public class MachineGameTest {
         machine.tick();
         test.assertTrue(machine.getItem(0).isEmpty() && machine.getItem(1).getCount() == 64,
                 "All 64 input items should become 64 stripped logs");
+        assertVisibleInput(test, machine, ItemStack.EMPTY);
         serverMenu.broadcastChanges();
         test.assertTrue(!clientMenu.isProcessing(), "The saw must stop when the input is exhausted");
 
@@ -148,5 +155,16 @@ public class MachineGameTest {
         test.succeedWhen(() -> test.assertTrue(bottom.getItem(0).is(Items.STRIPPED_BIRCH_LOG)
                         && bottom.getItem(0).getCount() == 3,
                 "Hoppers should process and extract every item in the input stack"));
+    }
+
+    private static void assertVisibleInput(GameTestHelper test, DebarkerBlockEntity machine, ItemStack expected) {
+        var registries = test.getLevel().registryAccess();
+        var tag = machine.getUpdateTag(registries);
+        DebarkerBlockEntity clientCopy = new DebarkerBlockEntity(machine.getBlockPos(), machine.getBlockState());
+        clientCopy.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
+        ItemStack visible = clientCopy.getItem(DebarkerBlockEntity.INPUT);
+        test.assertTrue(ItemStack.matches(visible, expected), "Client update must contain one visible input item");
+        test.assertTrue(clientCopy.getItem(DebarkerBlockEntity.OUTPUT).isEmpty(),
+                "Client render update must not include the output inventory");
     }
 }

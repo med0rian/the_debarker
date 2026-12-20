@@ -40,6 +40,9 @@ verbraucht nichts. Sobald Platz für das passende Ergebnis frei ist, läuft sie
 weiter. Trichter führen oben oder seitlich Holz zu und entnehmen das Ergebnis
 unten. Beim Abbau fallen die Inhalte heraus.
 
+Das Holz im Eingabeslot ist im vorderen Einschub des Blocks sichtbar. Es bleibt
+auch bei blockierter Ausgabe zu sehen und verschwindet, sobald die Eingabe leer ist.
+
 Die Zuordnungen entsprechen den Vanilla-Axt-Umwandlungen von Minecraft 26.3,
 einschließlich Nether-Stämmen und Bambusblöcken. Sie sind derzeit fest im Code
 hinterlegt; Holz anderer Mods wird noch nicht unterstützt.

@@ -1,22 +1,31 @@
 package dev.debarker;
 
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
 
 public class DebarkerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int INPUT = 0;
     public static final int OUTPUT = 1;
     public static final int PROCESS_TICKS = 20;
@@ -26,6 +35,7 @@ public class DebarkerBlockEntity extends BaseContainerBlockEntity implements Wor
     private int progress;
     private boolean processing;
     private ItemStack progressInput = ItemStack.EMPTY;
+    private ItemStack lastSyncedInput = ItemStack.EMPTY;
     private final ContainerData menuData = new ContainerData() {
         @Override
         public int get(int index) {
@@ -69,6 +79,7 @@ public class DebarkerBlockEntity extends BaseContainerBlockEntity implements Wor
                 progress = 0;
                 setChanged();
             }
+            syncVisibleInput();
             return;
         }
         processing = true;
@@ -83,6 +94,31 @@ public class DebarkerBlockEntity extends BaseContainerBlockEntity implements Wor
             processing = canProcess(Stripping.result(input));
         }
         setChanged();
+        syncVisibleInput();
+    }
+
+    private void syncVisibleInput() {
+        ItemStack input = getItem(INPUT);
+        if (level != null && !level.isClientSide() && !ItemStack.isSameItemSameComponents(input, lastSyncedInput)) {
+            lastSyncedInput = input.copyWithCount(1);
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(problemPath(), LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+            NonNullList<ItemStack> visibleItems = NonNullList.withSize(2, ItemStack.EMPTY);
+            visibleItems.set(INPUT, getItem(INPUT).copyWithCount(1));
+            ContainerHelper.saveAllItems(output, visibleItems, true);
+            return output.buildResult();
+        }
     }
 
     private boolean canProcess(ItemStack result) {
