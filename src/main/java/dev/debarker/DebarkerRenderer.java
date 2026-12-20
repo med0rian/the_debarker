@@ -28,7 +28,8 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = DeBarker.MOD_ID, value = Dist.CLIENT)
 public class DebarkerRenderer implements BlockEntityRenderer<DebarkerBlockEntity, DebarkerRenderer.RenderState> {
     private static final BlockDisplayContext DISPLAY_CONTEXT = BlockDisplayContext.create();
-    private static final float LOG_FRONT_Z = -5.875F / 16.0F;
+    private static final float LOG_FRONT_Z = -2.5F / 16.0F;
+    private static final float LOG_BACK_Z = 4.25F / 16.0F;
     private final BlockModelResolver blockModels;
 
     public DebarkerRenderer(BlockEntityRendererProvider.Context context) {
@@ -70,7 +71,7 @@ public class DebarkerRenderer implements BlockEntityRenderer<DebarkerBlockEntity
         }
         poseStack.pushPose();
         poseStack.translate(6.0F / 16.0F, 4.5F / 16.0F, LOG_FRONT_Z);
-        poseStack.scale(4.0F / 16.0F, 4.0F / 16.0F, 10.125F / 16.0F);
+        poseStack.scale(4.0F / 16.0F, 4.0F / 16.0F, LOG_BACK_Z - LOG_FRONT_Z);
         state.wood.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();
     }
