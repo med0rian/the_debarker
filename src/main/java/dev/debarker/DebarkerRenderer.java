@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -27,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = DeBarker.MOD_ID, value = Dist.CLIENT)
 public class DebarkerRenderer implements BlockEntityRenderer<DebarkerBlockEntity, DebarkerRenderer.RenderState> {
     private static final BlockDisplayContext DISPLAY_CONTEXT = BlockDisplayContext.create();
+    private static final float LOG_FRONT_Z = -5.875F / 16.0F;
     private final BlockModelResolver blockModels;
 
     public DebarkerRenderer(BlockEntityRendererProvider.Context context) {
@@ -66,10 +68,15 @@ public class DebarkerRenderer implements BlockEntityRenderer<DebarkerBlockEntity
             return;
         }
         poseStack.pushPose();
-        poseStack.translate(6.0F / 16.0F, 4.5F / 16.0F, 0.25F / 16.0F);
-        poseStack.scale(4.0F / 16.0F, 4.0F / 16.0F, 4.0F / 16.0F);
+        poseStack.translate(6.0F / 16.0F, 4.5F / 16.0F, LOG_FRONT_Z);
+        poseStack.scale(4.0F / 16.0F, 4.0F / 16.0F, 10.125F / 16.0F);
         state.wood.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(DebarkerBlockEntity entity) {
+        return new AABB(entity.getBlockPos()).expandTowards(0, 0, LOG_FRONT_Z);
     }
 
     public static class RenderState extends BlockEntityRenderState {
