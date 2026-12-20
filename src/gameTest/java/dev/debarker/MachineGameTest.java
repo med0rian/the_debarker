@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -18,14 +19,22 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -42,6 +51,7 @@ public class MachineGameTest {
 
         private static void testMachine(GameTestHelper test) {
                 testCrafting(test);
+                testClearance(test);
                 BlockPos pos = BlockPos.ZERO;
                 test.setBlock(pos, DeBarker.DEBARKER.get());
                 DebarkerBlockEntity machine = test.getBlockEntity(pos, DebarkerBlockEntity.class);
@@ -174,12 +184,15 @@ public class MachineGameTest {
                 testMining(test, pos);
                 test.setBlock(pos.above(), Blocks.HOPPER);
                 test.setBlock(pos.below(), Blocks.HOPPER);
+                test.setBlock(pos.south(), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.NORTH));
                 HopperBlockEntity top = test.getBlockEntity(pos.above(), HopperBlockEntity.class);
                 HopperBlockEntity bottom = test.getBlockEntity(pos.below(), HopperBlockEntity.class);
+                HopperBlockEntity back = test.getBlockEntity(pos.south(), HopperBlockEntity.class);
                 top.setItem(0, new ItemStack(Items.BIRCH_LOG, 3));
+                back.setItem(0, new ItemStack(Items.BIRCH_LOG, 2));
                 test.succeedWhen(() -> test.assertTrue(bottom.getItem(0).is(Items.STRIPPED_BIRCH_LOG)
-                                && bottom.getItem(0).getCount() == 3,
-                                "Hoppers should process and extract every item in the input stack"));
+                                && bottom.getItem(0).getCount() == 5,
+                                "Top and back hoppers should feed the machine and the bottom hopper extract the output"));
         }
 
         @SuppressWarnings("removal")
@@ -265,6 +278,83 @@ public class MachineGameTest {
                     test.assertTrue(!crafting.getSlot(slot).hasItem(), "Crafting should consume every ingredient");
                 }
                 server.getPlayerList().remove(player);
+        }
+
+        private static void testClearance(GameTestHelper test) {
+                var level = test.getLevel();
+                BlockPos pos = BlockPos.ZERO;
+                BlockPos front = pos.relative(DebarkerBlock.FRONT);
+                BlockPos absolutePos = test.absolutePos(pos);
+                BlockPos absoluteFront = test.absolutePos(front);
+                test.setBlock(pos, Blocks.AIR);
+                test.setBlock(pos.below(), Blocks.STONE);
+                test.setBlock(front.below(), Blocks.STONE);
+                test.setBlock(front, Blocks.STONE);
+                Player player = test.makeMockPlayer(GameType.SURVIVAL);
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(DeBarker.DEBARKER_ITEM.get()));
+                BlockPos support = test.absolutePos(pos.below());
+                var placeMachine = new UseOnContext(player, InteractionHand.MAIN_HAND,
+                                new BlockHitResult(Vec3.atCenterOf(support), Direction.UP, support, false));
+                test.assertTrue(!DeBarker.DEBARKER_ITEM.get().useOn(placeMachine).consumesAction(),
+                                "A machine must not be placed with an occupied front");
+                test.assertTrue(test.getBlockState(front).is(Blocks.STONE), "Placement must not remove the obstacle");
+
+                test.setBlock(front, Blocks.AIR);
+                test.assertTrue(DeBarker.DEBARKER_ITEM.get().useOn(placeMachine).consumesAction(),
+                                "A machine should be placeable when its front is clear");
+                var clearance = test.getBlockState(front);
+                test.assertTrue(clearance.is(DeBarker.CLEARANCE.get()), "The front must be reserved immediately");
+                test.assertTrue(clearance.getRenderShape() == RenderShape.INVISIBLE
+                                && clearance.getShape(level, absoluteFront).isEmpty()
+                                && clearance.getCollisionShape(level, absoluteFront).isEmpty(),
+                                "The reserved space must be invisible and allow entities through");
+                test.assertTrue(!clearance.canBeReplaced(Fluids.WATER)
+                                && clearance.getPistonPushReaction() == PushReaction.IMMOVEABLE,
+                                "Fluids and pistons must not replace the reservation");
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE));
+                BlockPos frontSupport = test.absolutePos(front.below());
+                var placeFront = new UseOnContext(player, InteractionHand.MAIN_HAND,
+                                new BlockHitResult(Vec3.atCenterOf(frontSupport), Direction.UP, frontSupport, false));
+                test.assertTrue(!Items.STONE.useOn(placeFront).consumesAction()
+                                && test.getBlockState(front).is(DeBarker.CLEARANCE.get()),
+                                "A player must not place a block in the reserved space");
+                test.assertTrue(level.destroyBlock(absolutePos, true, player), "The machine should be removable");
+                test.assertTrue(test.getBlockState(front).isAir(), "Removing the machine must release its front");
+                test.despawnItem(pos, 2.0);
+
+                test.setBlock(front, Blocks.COBBLESTONE);
+                test.setBlock(pos, DeBarker.DEBARKER.get());
+                DebarkerBlockEntity legacy = test.getBlockEntity(pos, DebarkerBlockEntity.class);
+                legacy.setItem(DebarkerBlockEntity.INPUT, new ItemStack(Items.OAK_LOG));
+                for (int tick = 0; tick < DebarkerBlockEntity.PROCESS_TICKS; tick++) {
+                        legacy.tick();
+                }
+                test.assertTrue(test.getBlockState(front).is(Blocks.COBBLESTONE)
+                                && legacy.getItem(DebarkerBlockEntity.OUTPUT).is(Items.STRIPPED_OAK_LOG),
+                                "Existing obstructed machines must keep their blocks and continue processing");
+                test.setBlock(pos, Blocks.AIR);
+                test.assertTrue(test.getBlockState(front).is(Blocks.COBBLESTONE),
+                                "Removing an obstructed legacy machine must not remove the existing block");
+                test.despawnItem(pos, 2.0);
+                test.setBlock(pos, DeBarker.DEBARKER.get());
+                legacy = test.getBlockEntity(pos, DebarkerBlockEntity.class);
+                test.setBlock(front, Blocks.AIR);
+                legacy.tick();
+                test.assertTrue(test.getBlockState(front).is(DeBarker.CLEARANCE.get()),
+                                "An existing machine must reserve the space once it becomes free");
+                test.setBlock(pos, Blocks.AIR);
+                test.assertTrue(test.getBlockState(front).isAir(), "Removing a migrated machine must release its front");
+                test.despawnItem(pos, 2.0);
+
+                test.setBlock(pos, DeBarker.DEBARKER.get());
+                test.getBlockEntity(pos, DebarkerBlockEntity.class).tick();
+                test.assertTrue(test.getBlockState(front).is(DeBarker.CLEARANCE.get()), "Expected a reservation");
+                level.setBlock(absolutePos, Blocks.AIR.defaultBlockState(),
+                                Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
+                test.assertTrue(test.getBlockState(front).is(DeBarker.CLEARANCE.get()),
+                                "The test must simulate a missed removal callback");
+                test.getBlockState(front).tick(level, absoluteFront, level.getRandom());
+                test.assertTrue(test.getBlockState(front).isAir(), "An orphaned reservation must remove itself");
         }
 
         private static void assertVisibleInput(GameTestHelper test, DebarkerBlockEntity machine, ItemStack expected) {

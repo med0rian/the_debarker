@@ -36,6 +36,7 @@ public class DebarkerBlockEntity extends BaseContainerBlockEntity implements Wor
     private boolean processing;
     private ItemStack progressInput = ItemStack.EMPTY;
     private ItemStack lastSyncedInput = ItemStack.EMPTY;
+    private boolean reservationFailed;
     private final ContainerData menuData = new ContainerData() {
         @Override
         public int get(int index) {
@@ -66,6 +67,7 @@ public class DebarkerBlockEntity extends BaseContainerBlockEntity implements Wor
     }
 
     public void tick() {
+        reserveFront();
         ItemStack input = getItem(INPUT);
         if (!ItemStack.isSameItemSameComponents(input, progressInput)) {
             progress = 0;
@@ -95,6 +97,36 @@ public class DebarkerBlockEntity extends BaseContainerBlockEntity implements Wor
         }
         setChanged();
         syncVisibleInput();
+    }
+
+    void reserveFront() {
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        BlockPos front = worldPosition.relative(DebarkerBlock.FRONT);
+        if (level.isInWorldBounds(front) && level.getWorldBorder().isWithinBounds(front)
+                && level.isLoaded(front) && level.isEmptyBlock(front)) {
+            if (level.setBlockAndUpdate(front, DeBarker.CLEARANCE.get().defaultBlockState())) {
+                reservationFailed = false;
+            } else if (!reservationFailed) {
+                LOGGER.warn("Could not reserve the space in front of Debarker at {}", worldPosition);
+                reservationFailed = true;
+            }
+        } else {
+            reservationFailed = false;
+        }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null && !level.isClientSide()) {
+            BlockPos front = pos.relative(DebarkerBlock.FRONT);
+            if (level.isLoaded(front) && level.getBlockState(front).is(DeBarker.CLEARANCE.get())
+                    && !level.removeBlock(front, false)) {
+                LOGGER.warn("Could not release the reserved space in front of Debarker at {}", pos);
+            }
+        }
     }
 
     private void syncVisibleInput() {

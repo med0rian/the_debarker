@@ -29,7 +29,9 @@ With cheats enabled, you can get one using `/give @s debarker:debarker`.
 
 ## Using the Debarker
 
-1. Place the Debarker and right-click it to open its inventory.
+1. Place the Debarker with an empty block space in front of it, then right-click
+   it to open its inventory. The front space remains reserved while the machine
+   is in place, even when it is empty.
 2. Put supported wood in the left input slot.
 3. Collect the stripped wood from the right output slot.
 
@@ -40,14 +42,16 @@ full or contains a different item, and resumes when the output can accept the
 result. Hover over an empty machine slot for a hint.
 
 The wood in the input slot appears in front of the machine, even when processing
-is blocked. This is a visual effect and can overlap with neighboring blocks.
+is blocked. Existing machines with a block already in front continue to work;
+once that block is removed, the space is reserved automatically.
 
 To pick up the Debarker itself, mine it with an iron pickaxe or better. Its
 inventory contents drop when it is broken, regardless of the tool used.
 
 ## Hopper automation
 
-- **Input:** Point a hopper into the top or a side of the Debarker to insert wood.
+- **Input:** Point a hopper into the top, back, or an unobstructed side of the
+  Debarker to insert wood. The reserved front space cannot hold a hopper.
 - **Output:** Place a hopper directly underneath the Debarker to extract stripped
   wood. That hopper can then transfer it into a container.
 

@@ -8,6 +8,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -33,6 +34,9 @@ public class DeBarker {
                         "debarker", DebarkerBlock::new, properties -> properties.mapColor(MapColor.METAL)
                                         .strength(3.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()
                                         .noOcclusion());
+        public static final DeferredBlock<DebarkerClearanceBlock> CLEARANCE = BLOCKS.registerBlock(
+                        "clearance", DebarkerClearanceBlock::new, properties -> properties.noCollision()
+                                        .strength(-1.0F, 3600000.0F).pushReaction(PushReaction.IMMOVEABLE).noLootTable());
         public static final DeferredItem<BlockItem> DEBARKER_ITEM = ITEMS.registerSimpleBlockItem("debarker", DEBARKER);
         public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DebarkerBlockEntity>> BLOCK_ENTITY = BLOCK_ENTITIES
                         .register("debarker",
