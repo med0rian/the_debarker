@@ -21,40 +21,41 @@ import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
 @Mod(DeBarker.MOD_ID)
 public class DeBarker {
-    public static final String MOD_ID = "debarker";
+        public static final String MOD_ID = "debarker";
 
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
-    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
-    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
-    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MOD_ID);
+        private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
+        private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+        private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister
+                        .create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
+        private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MOD_ID);
 
-    public static final DeferredBlock<DebarkerBlock> DEBARKER = BLOCKS.registerBlock(
-            "debarker", DebarkerBlock::new, properties -> properties.mapColor(MapColor.METAL)
-                    .strength(3.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
-    public static final DeferredItem<BlockItem> DEBARKER_ITEM =
-            ITEMS.registerSimpleBlockItem("debarker", DEBARKER);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DebarkerBlockEntity>> BLOCK_ENTITY =
-            BLOCK_ENTITIES.register("debarker", () -> new BlockEntityType<>(DebarkerBlockEntity::new, false, DEBARKER.get()));
-    public static final DeferredHolder<MenuType<?>, MenuType<DebarkerMenu>> MENU =
-            MENUS.register("debarker", () -> new MenuType<>(DebarkerMenu::new, FeatureFlags.DEFAULT_FLAGS));
+        public static final DeferredBlock<DebarkerBlock> DEBARKER = BLOCKS.registerBlock(
+                        "debarker", DebarkerBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                                        .strength(3.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()
+                                        .noOcclusion());
+        public static final DeferredItem<BlockItem> DEBARKER_ITEM = ITEMS.registerSimpleBlockItem("debarker", DEBARKER);
+        public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DebarkerBlockEntity>> BLOCK_ENTITY = BLOCK_ENTITIES
+                        .register("debarker",
+                                        () -> new BlockEntityType<>(DebarkerBlockEntity::new, false, DEBARKER.get()));
+        public static final DeferredHolder<MenuType<?>, MenuType<DebarkerMenu>> MENU = MENUS.register("debarker",
+                        () -> new MenuType<>(DebarkerMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
-    public DeBarker(IEventBus modEventBus) {
-        BLOCKS.register(modEventBus);
-        ITEMS.register(modEventBus);
-        BLOCK_ENTITIES.register(modEventBus);
-        MENUS.register(modEventBus);
-        modEventBus.addListener(this::addCreative);
-        modEventBus.addListener(this::registerCapabilities);
-    }
-
-    private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(DEBARKER_ITEM);
+        public DeBarker(IEventBus modEventBus) {
+                BLOCKS.register(modEventBus);
+                ITEMS.register(modEventBus);
+                BLOCK_ENTITIES.register(modEventBus);
+                MENUS.register(modEventBus);
+                modEventBus.addListener(this::addCreative);
+                modEventBus.addListener(this::registerCapabilities);
         }
-    }
 
-    private void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.Item.BLOCK, BLOCK_ENTITY.get(), WorldlyContainerWrapper::new);
-    }
+        private void addCreative(BuildCreativeModeTabContentsEvent event) {
+                if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+                        event.accept(DEBARKER_ITEM);
+                }
+        }
+
+        private void registerCapabilities(RegisterCapabilitiesEvent event) {
+                event.registerBlockEntity(Capabilities.Item.BLOCK, BLOCK_ENTITY.get(), WorldlyContainerWrapper::new);
+        }
 }

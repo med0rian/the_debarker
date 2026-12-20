@@ -47,7 +47,7 @@ public class DebarkerRenderer implements BlockEntityRenderer<DebarkerBlockEntity
 
     @Override
     public void extractRenderState(DebarkerBlockEntity entity, RenderState state, float partialTicks,
-                                   Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+            Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(entity, state, partialTicks, cameraPosition, breakProgress);
         ItemStack input = entity.getItem(DebarkerBlockEntity.INPUT);
         state.visible = input.getItem() instanceof BlockItem;
@@ -63,7 +63,8 @@ public class DebarkerRenderer implements BlockEntityRenderer<DebarkerBlockEntity
     }
 
     @Override
-    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector,
+            CameraRenderState camera) {
         if (!state.visible) {
             return;
         }
