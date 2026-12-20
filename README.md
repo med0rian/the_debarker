@@ -1,4 +1,4 @@
-# deBarker
+# Debarker
 
 Ein NeoForge-Mod für Minecraft 26.3. Der Entrinder wandelt Vanilla-Holz
 im Verhältnis 1:1 in die entrindete Variante um.
@@ -20,8 +20,19 @@ regulären Gradle-Caches; andere Projekte und deren Konfiguration werden nicht
 verändert.
 
 Im Spiel mit aktivierten Cheats: `/give @s debarker:debarker`. Der Block ist
-auch im Kreativ-Inventar unter Funktionsblöcken und vorläufig über ein
-Platzhalter-Rezept aus einem Bruchstein erhältlich.
+auch im Kreativ-Inventar unter Funktionsblöcken erhältlich.
+
+An der Werkbank wird der Entrinder folgendermaßen hergestellt:
+
+| Stamm | Steinsäge | Stamm |
+|---|---|---|
+| Eisenbarren | Eisenaxt | Eisenbarren |
+| Stamm | Redstone-Fackel | Stamm |
+
+Die Stämme können beliebig gemischt werden; die Zutaten einschließlich der Axt
+werden verbraucht. Das Rezeptbuch schaltet das Rezept frei, sobald jede der fünf
+Zutatenarten mindestens einmal im Inventar war. Beim Herstellen gibt es den
+Fortschritt „Ab die Rinde!“.
 
 ## Bedienung
 
