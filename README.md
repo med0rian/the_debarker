@@ -14,10 +14,7 @@ will process it one block at a time without requiring fuel.
 
 Craft the Debarker at a crafting table:
 
-| Log | Stonecutter | Log |
-|---|---|---|
-| Iron Ingot | Iron Axe | Iron Ingot |
-| Log | Redstone Torch | Log |
+![Crafting grid: log, stonecutter, log; iron ingot, iron axe, iron ingot; log, redstone torch, log.](docs/crafting-recipe.png)
 
 You can mix log types. All ingredients, including the axe and stonecutter, are
 consumed. The recipe is unlocked once you have held each of the five ingredient
