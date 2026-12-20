@@ -1,7 +1,17 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    "minecraft:cobblestone"
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "#minecraft:logs",
+    "S": "minecraft:stonecutter",
+    "E": "minecraft:iron_ingot",
+    "A": "minecraft:iron_axe",
+    "T": "minecraft:redstone_torch"
+  },
+  "pattern": [
+    "LSL",
+    "EAE",
+    "LTL"
   ],
   "result": {
     "id": "debarker:debarker",

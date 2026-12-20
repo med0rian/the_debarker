@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_log": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "#minecraft:logs" }] }
+    },
+    "has_stonecutter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:stonecutter" }] }
+    },
+    "has_iron_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:iron_ingot" }] }
+    },
+    "has_iron_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:iron_axe" }] }
+    },
+    "has_redstone_torch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:redstone_torch" }] }
+    }
+  },
+  "requirements": [
+    ["has_log"],
+    ["has_stonecutter"],
+    ["has_iron_ingot"],
+    ["has_iron_axe"],
+    ["has_redstone_torch"]
+  ],
+  "rewards": {
+    "recipes": ["debarker:debarker"]
+  }
+}

@@ -1,5 +1,7 @@
 {
   "block.debarker.debarker": "deBarker",
   "gui.debarker.input": "Input: Wood",
-  "gui.debarker.output": "Output: Stripped wood"
+  "gui.debarker.output": "Output: Stripped wood",
+  "advancements.debarker.craft.title": "Bark Off!",
+  "advancements.debarker.craft.description": "Craft a Debarker"
 }

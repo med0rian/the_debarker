@@ -1,5 +1,7 @@
 {
   "block.debarker.debarker": "Entrinder",
   "gui.debarker.input": "Eingabe: Holz",
-  "gui.debarker.output": "Ausgabe: Entrindetes Holz"
+  "gui.debarker.output": "Ausgabe: Entrindetes Holz",
+  "advancements.debarker.craft.title": "Ab die Rinde!",
+  "advancements.debarker.craft.description": "Stelle einen Entrinder her"
 }

@@ -13,6 +13,7 @@
 - [x] Vanilla-Holz mit zeitgesteuertem Ein-/Ausgabeinventar entrinden.
 - [x] Trichter-Zufuhr und -Entnahme unterstützen und automatisiert testen.
 - [ ] Inventaroberfläche im Client visuell überprüfen.
-- [ ] Endgültiges Rezept und mögliche Maschinen-Abstufungen definieren.
+- [x] Shaped-Rezept, Rezeptfreischaltung und Fortschritt ergänzen.
+- [ ] Mögliche Maschinen-Abstufungen definieren.
 - [ ] Unterstützung für Holz anderer Mods prüfen.
 - [ ] Lizenz und spätere GitHub-Veröffentlichung festlegen.
