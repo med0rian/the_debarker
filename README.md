@@ -1,68 +1,69 @@
 # Debarker
 
-Ein NeoForge-Mod für Minecraft 26.3. Der Entrinder wandelt Vanilla-Holz
-im Verhältnis 1:1 in die entrindete Variante um.
+Debarker is a NeoForge mod for Minecraft 26.3 that strips logs and other
+supported vanilla wood blocks automatically. Put in a stack, and the machine
+will process it one block at a time without requiring fuel.
 
-## Voraussetzungen und Start
+## Installation
 
-- Java 25 (ein passendes JDK kann bei Bedarf von Gradle bereitgestellt werden)
-- Minecraft 26.3 und NeoForge 26.3.0.119
+1. Install NeoForge 26.3.0.119 or a compatible later version for Minecraft 26.3.
+2. Place the Debarker mod JAR in your Minecraft `mods` folder.
+3. Start Minecraft using your NeoForge profile.
 
-Im Projektverzeichnis unter Windows:
+## Crafting
 
-```powershell
-.\gradlew.bat build
-.\gradlew.bat runClient
-```
+Craft the Debarker at a crafting table:
 
-Die fertige Mod-JAR liegt unter `build/libs/`. Der Gradle Wrapper verwendet die
-regulären Gradle-Caches; andere Projekte und deren Konfiguration werden nicht
-verändert.
-
-Im Spiel mit aktivierten Cheats: `/give @s debarker:debarker`. Der Block ist
-auch im Kreativ-Inventar unter Funktionsblöcken erhältlich.
-
-An der Werkbank wird der Entrinder folgendermaßen hergestellt:
-
-| Stamm | Steinsäge | Stamm |
+| Log | Stonecutter | Log |
 |---|---|---|
-| Eisenbarren | Eisenaxt | Eisenbarren |
-| Stamm | Redstone-Fackel | Stamm |
+| Iron Ingot | Iron Axe | Iron Ingot |
+| Log | Redstone Torch | Log |
 
-Die Stämme können beliebig gemischt werden; die Zutaten einschließlich der Axt
-werden verbraucht. Das Rezeptbuch schaltet das Rezept frei, sobald jede der fünf
-Zutatenarten mindestens einmal im Inventar war. Beim Herstellen gibt es den
-Fortschritt „Ab die Rinde!“.
+You can mix log types. All ingredients, including the axe and stonecutter, are
+consumed. The recipe is unlocked once you have held each of the five ingredient
+types at least once; they do not have to be in your inventory at the same time.
+Crafting your first Debarker grants the **Bark Off!** advancement.
 
-## Bedienung
+The Debarker is also available in the creative inventory under Functional Blocks.
+With cheats enabled, you can get one using `/give @s debarker:debarker`.
 
-Per Rechtsklick das Inventar öffnen und einen Holzstapel in den linken Slot
-der Holz-und-Metall-Oberfläche legen. Leere Maschinen-Slots zeigen beim
-Darüberfahren mit leerem Mauszeiger einen Hinweis; belegte Slots zeigen den
-normalen Item-Tooltip. Der Entrinder verarbeitet automatisch
-ein Stück nach dem anderen:
-jeweils nach 20 Spielticks (normalerweise eine Sekunde) kommt ein Stück
-rechts hinzu. Der Balken an der Maschine zeigt den Fortschritt des aktuellen Stücks; während der
-Verarbeitung bewegt sich die Säge. Ein voller Stapel benötigt somit
-normalerweise 64 Sekunden, solange der Chunk geladen ist. Die Maschine benötigt
-keinen Brennstoff.
-Ist der Ausgabeslot voll oder enthält ein anderes Item, pausiert sie und
-verbraucht nichts. Sobald Platz für das passende Ergebnis frei ist, läuft sie
-weiter. Trichter führen oben oder seitlich Holz zu und entnehmen das Ergebnis
-unten. Zum Abbau mit Block-Drop wird mindestens eine Eisenspitzhacke benötigt;
-die Inventarinhalte fallen beim Abbau unabhängig vom Werkzeug heraus.
+## Using the Debarker
 
-Das Holz im Eingabeslot ragt als Stamm aus dem vorderen Einschub heraus. Es bleibt
-auch bei blockierter Ausgabe zu sehen und verschwindet, sobald die Eingabe leer ist.
-Der Überstand ist rein optisch und kann sich mit benachbarten Blöcken überlappen.
+1. Place the Debarker and right-click it to open its inventory.
+2. Put supported wood in the left input slot.
+3. Collect the stripped wood from the right output slot.
 
-Die Zuordnungen entsprechen den Vanilla-Axt-Umwandlungen von Minecraft 26.3,
-einschließlich Nether-Stämmen und Bambusblöcken. Sie sind derzeit fest im Code
-hinterlegt; Holz anderer Mods wird noch nicht unterstützt.
+The machine processes one block per second under normal conditions, producing
+one stripped block for each input block. A stack of 64 therefore takes about
+64 seconds while the chunk is loaded. It stops automatically if the output is
+full or contains a different item, and resumes when the output can accept the
+result. Hover over an empty machine slot for a hint.
 
-Automatisierter Funktionstest: `.\gradlew.bat runGameTestServer`.
+The wood in the input slot appears in front of the machine, even when processing
+is blocked. This is a visual effect and can overlap with neighboring blocks.
 
-## Lizenz
+To pick up the Debarker itself, mine it with an iron pickaxe or better. Its
+inventory contents drop when it is broken, regardless of the tool used.
 
-MIT, siehe [LICENSE](LICENSE). Die Gradle-Wrapper-Dateien behalten ihre
-jeweilige ursprüngliche Lizenz.
+## Hopper automation
+
+- **Input:** Point a hopper into the top or a side of the Debarker to insert wood.
+- **Output:** Place a hopper directly underneath the Debarker to extract stripped
+  wood. That hopper can then transfer it into a container.
+
+If the output cannot be emptied and fills up, the Debarker pauses without
+consuming more input. It resumes when there is room again.
+
+## Supported wood
+
+The Debarker supports the vanilla blocks that can be stripped with an axe in
+Minecraft 26.3, including Nether stems and bamboo blocks. Wood from other mods
+is not currently supported.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The Gradle wrapper files retain their original
+licenses.
+
+The original `Models & Assets/` working files are not published to GitHub; the
+assets needed to use the mod are included.
