@@ -38,10 +38,12 @@ keinen Brennstoff.
 Ist der Ausgabeslot voll oder enthält ein anderes Item, pausiert sie und
 verbraucht nichts. Sobald Platz für das passende Ergebnis frei ist, läuft sie
 weiter. Trichter führen oben oder seitlich Holz zu und entnehmen das Ergebnis
-unten. Beim Abbau fallen die Inhalte heraus.
+unten. Zum Abbau mit Block-Drop wird mindestens eine Eisenspitzhacke benötigt;
+die Inventarinhalte fallen beim Abbau unabhängig vom Werkzeug heraus.
 
-Das Holz im Eingabeslot ist im vorderen Einschub des Blocks sichtbar. Es bleibt
+Das Holz im Eingabeslot ragt als Stamm aus dem vorderen Einschub heraus. Es bleibt
 auch bei blockierter Ausgabe zu sehen und verschwindet, sobald die Eingabe leer ist.
+Der Überstand ist rein optisch und kann sich mit benachbarten Blöcken überlappen.
 
 Die Zuordnungen entsprechen den Vanilla-Axt-Umwandlungen von Minecraft 26.3,
 einschließlich Nether-Stämmen und Bambusblöcken. Sie sind derzeit fest im Code

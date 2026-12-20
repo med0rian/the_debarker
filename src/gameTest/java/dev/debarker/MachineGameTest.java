@@ -6,7 +6,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -147,6 +150,7 @@ public class MachineGameTest {
 
         machine.setItem(0, ItemStack.EMPTY);
         machine.setItem(1, ItemStack.EMPTY);
+        testMining(test, pos);
         test.setBlock(pos.above(), Blocks.HOPPER);
         test.setBlock(pos.below(), Blocks.HOPPER);
         HopperBlockEntity top = test.getBlockEntity(pos.above(), HopperBlockEntity.class);
@@ -166,5 +170,56 @@ public class MachineGameTest {
         test.assertTrue(ItemStack.matches(visible, expected), "Client update must contain one visible input item");
         test.assertTrue(clientCopy.getItem(DebarkerBlockEntity.OUTPUT).isEmpty(),
                 "Client render update must not include the output inventory");
+    }
+
+    private static void testMining(GameTestHelper test, BlockPos pos) {
+        var state = test.getBlockState(pos);
+        BlockPos absolutePos = test.absolutePos(pos);
+        ServerPlayer player = (ServerPlayer) test.makeMockServerPlayer(GameType.SURVIVAL);
+        test.assertTrue(!state.canHarvestBlock(test.getLevel(), absolutePos, player),
+                "An empty hand must not harvest the machine");
+        for (var item : new net.minecraft.world.item.Item[] {
+                Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.GOLDEN_PICKAXE, Items.IRON_AXE}) {
+            player.getInventory().setSelectedItem(new ItemStack(item));
+            test.assertTrue(!state.canHarvestBlock(test.getLevel(), absolutePos, player),
+                    item + " must not harvest the machine");
+        }
+        for (var item : new net.minecraft.world.item.Item[] {
+                Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE, Items.NETHERITE_PICKAXE}) {
+            player.getInventory().setSelectedItem(new ItemStack(item));
+            test.assertTrue(state.canHarvestBlock(test.getLevel(), absolutePos, player),
+                    item + " should harvest the machine");
+        }
+        test.assertTrue(new ItemStack(Items.IRON_PICKAXE).getDestroySpeed(state) > 1.0F,
+                "The pickaxe must be the effective mining tool");
+
+        DebarkerBlockEntity machine = test.getBlockEntity(pos, DebarkerBlockEntity.class);
+        machine.setItem(DebarkerBlockEntity.INPUT, new ItemStack(Items.OAK_LOG, 3));
+        machine.setItem(DebarkerBlockEntity.OUTPUT, new ItemStack(Items.STRIPPED_OAK_LOG, 2));
+        player.getInventory().setSelectedItem(new ItemStack(Items.STONE_PICKAXE));
+        test.assertTrue(player.gameMode.destroyBlock(absolutePos), "The machine should be breakable");
+        test.assertItemEntityNotPresent(DeBarker.DEBARKER_ITEM.get(), pos, 2.0);
+        assertDroppedCount(test, absolutePos, Items.OAK_LOG, 3);
+        assertDroppedCount(test, absolutePos, Items.STRIPPED_OAK_LOG, 2);
+        test.despawnItem(pos, 2.0);
+
+        test.setBlock(pos, DeBarker.DEBARKER.get());
+        machine = test.getBlockEntity(pos, DebarkerBlockEntity.class);
+        machine.setItem(DebarkerBlockEntity.INPUT, new ItemStack(Items.OAK_LOG, 3));
+        machine.setItem(DebarkerBlockEntity.OUTPUT, new ItemStack(Items.STRIPPED_OAK_LOG, 2));
+        player.getInventory().setSelectedItem(new ItemStack(Items.IRON_PICKAXE));
+        test.assertTrue(player.gameMode.destroyBlock(absolutePos), "The machine should be breakable with iron");
+        assertDroppedCount(test, absolutePos, DeBarker.DEBARKER_ITEM.get(), 1);
+        assertDroppedCount(test, absolutePos, Items.OAK_LOG, 3);
+        assertDroppedCount(test, absolutePos, Items.STRIPPED_OAK_LOG, 2);
+        test.despawnItem(pos, 2.0);
+        test.setBlock(pos, DeBarker.DEBARKER.get());
+    }
+
+    private static void assertDroppedCount(GameTestHelper test, BlockPos pos, net.minecraft.world.item.Item item, int count) {
+        int actual = test.getLevel().getEntities(EntityTypes.ITEM, new AABB(pos).inflate(2.0),
+                        entity -> entity.isAlive() && entity.getItem().is(item))
+                .stream().mapToInt(entity -> entity.getItem().getCount()).sum();
+        test.assertTrue(actual == count, "Expected " + count + " dropped " + item + ", got " + actual);
     }
 }

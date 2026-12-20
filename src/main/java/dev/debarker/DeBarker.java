@@ -31,7 +31,7 @@ public class DeBarker {
 
     public static final DeferredBlock<DebarkerBlock> DEBARKER = BLOCKS.registerBlock(
             "debarker", DebarkerBlock::new, properties -> properties.mapColor(MapColor.METAL)
-                    .strength(3.0F).sound(SoundType.METAL).noOcclusion());
+                    .strength(3.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
     public static final DeferredItem<BlockItem> DEBARKER_ITEM =
             ITEMS.registerSimpleBlockItem("debarker", DEBARKER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DebarkerBlockEntity>> BLOCK_ENTITY =
