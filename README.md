@@ -64,6 +64,3 @@ is not currently supported.
 
 MIT. See [LICENSE](LICENSE). The Gradle wrapper files retain their original
 licenses.
-
-The original `Models & Assets/` working files are not published to GitHub; the
-assets needed to use the mod are included.
