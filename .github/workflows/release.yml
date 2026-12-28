@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   release:
+    if: ${{ !github.event.deleted }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -52,7 +53,8 @@ jobs:
           notes_file.write_text(notes + "\n", encoding="utf-8")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"jar=build/libs/debarker-{version}.jar\n")
+              output.write(f"neoforge_jar=build/libs/debarker-{version}-neoforge.jar\n")
+              output.write(f"fabric_jar=build/libs/debarker-{version}-fabric.jar\n")
               output.write(f"prerelease={'true' if '-' in version else 'false'}\n")
               output.write(f"notes={notes_file}\n")
           PY
@@ -74,13 +76,15 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_JAR: ${{ steps.version.outputs.jar }}
+          NEOFORGE_JAR: ${{ steps.version.outputs.neoforge_jar }}
+          FABRIC_JAR: ${{ steps.version.outputs.fabric_jar }}
           RELEASE_NOTES: ${{ steps.version.outputs.notes }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
-          test -f "$RELEASE_JAR"
+          test -f "$NEOFORGE_JAR"
+          test -f "$FABRIC_JAR"
           args=(--verify-tag --notes-file "$RELEASE_NOTES")
           if [[ "$PRERELEASE" == "true" ]]; then
             args+=(--prerelease)
           fi
-          gh release create "$GITHUB_REF_NAME" "$RELEASE_JAR" "${args[@]}"
+          gh release create "$GITHUB_REF_NAME" "$NEOFORGE_JAR" "$FABRIC_JAR" "${args[@]}"
