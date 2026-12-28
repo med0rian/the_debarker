@@ -34,6 +34,7 @@ tasks.named('processResources', ProcessResources) {
     def properties = [
         mod_version: mod_version,
         mod_name: mod_name,
+        mod_author: mod_author,
         mod_license: mod_license,
         minecraft_version: minecraft_version,
         fabric_loader_version: fabric_loader_version,
