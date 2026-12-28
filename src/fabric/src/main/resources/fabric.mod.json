@@ -3,7 +3,8 @@
   "id": "debarker",
   "version": "${mod_version}",
   "name": "${mod_name}",
-  "description": "A work-in-progress debarking machine.",
+  "description": "A fully-functional tree debarking machine.",
+  "authors": ["${mod_author}"],
   "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {

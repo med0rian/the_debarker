@@ -4,9 +4,10 @@ license="${mod_license}"
 
 [[mods]]
 modId="debarker"
+author="${mod_author}"
 version="${mod_version}"
 displayName="${mod_name}"
-description='''A work-in-progress debarking machine.'''
+description='''A fully-functional progress debarking machine.'''
 
 [[dependencies.debarker]]
 modId="neoforge"
