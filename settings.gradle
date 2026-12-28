@@ -1,5 +1,6 @@
 pluginManagement {
     repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
     }
 }
@@ -9,3 +10,6 @@ plugins {
 }
 
 rootProject.name = 'the-debarker'
+include 'neoforge', 'fabric'
+project(':neoforge').projectDir = file('src/neoforge')
+project(':fabric').projectDir = file('src/fabric')
