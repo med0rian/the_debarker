@@ -1,14 +1,31 @@
 # Debarker
 
-Debarker is a NeoForge mod for Minecraft 26.3 that strips logs and other
+Debarker is a NeoForge and Fabric mod for Minecraft 26.3 that strips logs and other
 supported vanilla wood blocks automatically. Put in a stack, and the machine
 will process it one block at a time without requiring fuel.
 
 ## Installation
 
-1. Install NeoForge 26.3.0.119 or a compatible later version for Minecraft 26.3.
-2. Place the Debarker mod JAR in your Minecraft `mods` folder.
-3. Start Minecraft using your NeoForge profile.
+1. Install NeoForge 26.3.0.119 or Fabric Loader 0.20.1 (or a compatible later
+   version) for Minecraft 26.3.
+2. For Fabric, also install Fabric API 0.170.0+26.3 or a compatible later version.
+3. Place the Debarker JAR for your chosen loader in your Minecraft `mods` folder.
+4. Start Minecraft using the corresponding loader profile.
+
+## Building
+
+Run `.\gradlew build` on Windows or `./gradlew build` on macOS/Linux. The
+Gradle daemon and Minecraft require Java 25; the wrapper can provision a matching
+JDK if necessary. Both release JARs are written to `build/libs`:
+
+- `debarker-<version>-neoforge.jar`
+- `debarker-<version>-fabric.jar`
+
+Loader-specific code and build configuration live under `src/neoforge` and
+`src/fabric`; shared code and resources live under `src/common`.
+
+The server-side game tests can be run with `.\gradlew :neoforge:runGameTestServer`
+and `.\gradlew :fabric:runGameTest` (use `./gradlew` on macOS/Linux).
 
 ## Crafting
 
