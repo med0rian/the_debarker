@@ -3,6 +3,14 @@
 Add a section named `## [version]` for each release. The release workflow uses
 the section matching `mod_version` from `gradle.properties`.
 
+
+## [0.3.5]
+
+### Highlights
+- Update loot_table to 26.3 format
+- Added fabric as Modloader
+- Full fabric support
+
 ## [0.3.0]
 
 ### Highlights
