@@ -80,5 +80,5 @@ is not currently supported.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The Gradle wrapper files retain their original
+PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE). The Gradle wrapper files retain their original
 licenses.
